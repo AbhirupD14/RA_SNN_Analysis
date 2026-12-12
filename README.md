@@ -39,8 +39,8 @@ a LaTeX installation. NumPy ≥ 2.0 is required because the probability integrat
 Linux / macOS:
 
 ```sh
-git clone <this repository>
-cd randalg-wta-column
+git clone https://github.com/AbhirupD14/RA_SNN_Analysis.git
+cd RA_SNN_Analysis
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest -q tests
@@ -49,8 +49,8 @@ python3 -m venv .venv
 Windows (PowerShell):
 
 ```powershell
-git clone <this repository>
-cd randalg-wta-column
+git clone https://github.com/AbhirupD14/RA_SNN_Analysis.git
+cd RA_SNN_Analysis
 py -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 .venv\Scripts\python -m pytest -q tests

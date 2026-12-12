@@ -188,7 +188,8 @@ def panel_lambda(ax, fs=6.0, title=True):
 
 
 def save(fig, out):
-    fig.savefig(out)
+    # No creation date, so the PDF is byte-reproducible across runs.
+    fig.savefig(out, metadata={'CreationDate': None})
     fig.savefig(out.replace('.pdf', '.png'), dpi=200)
     plt.close(fig)
     print('wrote', os.path.relpath(out, ROOT))

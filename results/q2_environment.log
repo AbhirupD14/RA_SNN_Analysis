@@ -1,0 +1,20 @@
+N=4 pair 0.3793/0.3794 distinct 0.0322/0.0323 (uniform 0.0938)  owners 2.337/2.338  N_eff 2.64
+N=8 pair 0.2339/0.2351 distinct 0.1814/0.1806 (uniform 0.4102)  owners 2.851/2.847  N_eff 4.27
+C_1 = 0.8513
+N=    2 exact 0.60876 poissonized 0.56910 asym 0.53627 ratio 1.135
+N=    4 exact 0.37870 poissonized 0.43391 asym 0.33783 ratio 1.121
+N=    8 exact 0.23469 poissonized 0.25653 asym 0.21282 ratio 1.103
+N=   16 exact 0.14429 poissonized 0.15034 asym 0.13407 ratio 1.076
+N=   32 exact 0.08880 poissonized 0.09055 asym 0.08446 ratio 1.051
+N=   64 exact 0.05500 poissonized 0.05551 asym 0.05320 ratio 1.034
+N=  128 exact 0.03425 poissonized 0.03441 asym 0.03352 ratio 1.022
+N=  256 exact 0.02142 poissonized 0.02146 asym 0.02111 ratio 1.014
+N=  512 exact 0.01343 poissonized 0.01344 asym 0.01330 ratio 1.009
+N= 1024 exact 0.00843 poissonized 0.00844 asym 0.00838 ratio 1.006
+N= 4096 exact 0.00334 poissonized 0.00334 asym 0.00333 ratio 1.003
+N=    8 P(not distinct) 0.81971 in [0.57704, 1.40758]  6C1N^-2/3 1.27691
+N=   32 P(not distinct) 0.43723 in [0.39121, 0.53377]  6C1N^-2/3 0.50674
+N=  128 P(not distinct) 0.18997 in [0.18318, 0.20475]  6C1N^-2/3 0.20110
+N=  512 P(not distinct) 0.07796 in [0.07718, 0.08020]  6C1N^-2/3 0.07981
+N= 2048 P(not distinct) 0.03175 in [0.03144, 0.03214]  6C1N^-2/3 0.03167
+wrote results/q2_environment.json

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Quick-run experiment outputs (the full runs are committed)
+results/*_quick.json
+
+# LaTeX build products of report/report.tex
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.synctex.gz
+report/build.log
+report/overleaf_upload.zip
+
+# Generated talk deck and its intermediates (a course deliverable, not a result)
+slides/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

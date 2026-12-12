@@ -1,0 +1,23 @@
+N=8 capture: P(init coll)=0.234 P(n=1)=0.222 P(n=10)=0.007 P(n=30)=0.0000 window max=16 prefix viol=0
+N=8 sequential n_seq=  1  one-to-one 0.2195
+N=8 sequential n_seq=  2  one-to-one 0.2928
+N=8 sequential n_seq=  4  one-to-one 0.4447
+N=8 sequential n_seq=  8  one-to-one 0.7322
+N=8 sequential n_seq= 16  one-to-one 0.9656
+N=8 sequential n_seq= 32  one-to-one 1.0000
+N=8 sequential n_seq= 64  one-to-one 1.0000
+N=8 sequential n_seq=128  one-to-one 1.0000
+N=8 iid   first-contact 1:1 0.2848  final 1:1 0.3569 [np.float64(0.35023849998885154), np.float64(0.3635164819542169)]  repaired 0.0721 broken 0.0000  stable 0.9977  (65s)
+N=8 block first-contact 1:1 0.2170  final 1:1 0.3297 [np.float64(0.323267676885525), np.float64(0.3362977137942333)]  repaired 0.1127 broken 0.0000  stable 0.9748  (74s)
+N=4 capture: P(init coll)=0.387 P(n=1)=0.370 P(n=10)=0.037 P(n=30)=0.0000 window max=22 prefix viol=0
+N=4 sequential n_seq=  1  one-to-one 0.0428
+N=4 sequential n_seq=  2  one-to-one 0.0603
+N=4 sequential n_seq=  4  one-to-one 0.1147
+N=4 sequential n_seq=  8  one-to-one 0.3004
+N=4 sequential n_seq= 16  one-to-one 0.6971
+N=4 sequential n_seq= 32  one-to-one 0.9796
+N=4 sequential n_seq= 64  one-to-one 1.0000
+N=4 sequential n_seq=128  one-to-one 1.0000
+N=4 iid   first-contact 1:1 0.0605  final 1:1 0.2542 [np.float64(0.24821311646986502), np.float64(0.26028129192417065)]  repaired 0.1937 broken 0.0000  stable 0.9923  (52s)
+N=4 block first-contact 1:1 0.0418  final 1:1 0.2600 [np.float64(0.25396733890131956), np.float64(0.2661248417926128)]  repaired 0.2182 broken 0.0000  stable 0.9382  (56s)
+wrote results/q3_assignment.json

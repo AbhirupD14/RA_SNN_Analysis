@@ -1,0 +1,41 @@
+C_1 = 0.8513
+C_2 = 0.6695
+k=0 N=    2 P=0.50040  asym=0.50000  ratio=1.001
+k=0 N=    4 P=0.24998  asym=0.25000  ratio=1.000
+k=0 N=    8 P=0.12493  asym=0.12500  ratio=0.999
+k=0 N=   16 P=0.06263  asym=0.06250  ratio=1.002
+k=0 N=   32 P=0.03142  asym=0.03125  ratio=1.006
+k=0 N=   64 P=0.01564  asym=0.01562  ratio=1.001
+k=0 N=  128 P=0.00785  asym=0.00781  ratio=1.005
+k=0 N=  256 P=0.00382  asym=0.00391  ratio=0.979
+k=0 N=  512 P=0.00204  asym=0.00195  ratio=1.042
+k=0 N= 1024 P=0.00104  asym=0.00098  ratio=1.062
+k=1 N=    2 P=0.60862  asym=0.53627  ratio=1.135
+k=1 N=    4 P=0.37844  asym=0.33783  ratio=1.120
+k=1 N=    8 P=0.23468  asym=0.21282  ratio=1.103
+k=1 N=   16 P=0.14393  asym=0.13407  ratio=1.074
+k=1 N=   32 P=0.08880  asym=0.08446  ratio=1.051
+k=1 N=   64 P=0.05552  asym=0.05320  ratio=1.044
+k=1 N=  128 P=0.03429  asym=0.03352  ratio=1.023
+k=1 N=  256 P=0.02154  asym=0.02111  ratio=1.020
+k=1 N=  512 P=0.01382  asym=0.01330  ratio=1.039
+k=1 N= 1024 P=0.00842  asym=0.00838  ratio=1.005
+k=2 N=    2 P=0.73103  asym=0.53139  ratio=1.376
+k=2 N=    4 P=0.55020  asym=0.42177  ratio=1.305
+k=2 N=    8 P=0.41921  asym=0.33476  ratio=1.252
+k=2 N=   16 P=0.31948  asym=0.26570  ratio=1.202
+k=2 N=   32 P=0.24480  asym=0.21088  ratio=1.161
+k=2 N=   64 P=0.18773  asym=0.16738  ratio=1.122
+k=2 N=  128 P=0.14479  asym=0.13285  ratio=1.090
+k=2 N=  256 P=0.11344  asym=0.10544  ratio=1.076
+k=2 N=  512 P=0.08793  asym=0.08369  ratio=1.051
+k=2 N= 1024 P=0.06987  asym=0.06642  ratio=1.052
+N=  4 all-4-distinct=0.0320  independent birthday=0.0938
+N=  5 all-4-distinct=0.0706  independent birthday=0.1920
+N=  6 all-4-distinct=0.1096  independent birthday=0.2778
+N=  8 all-4-distinct=0.1802  independent birthday=0.4102
+N= 12 all-4-distinct=0.2944  independent birthday=0.5729
+N= 16 all-4-distinct=0.3772  independent birthday=0.6665
+N= 32 all-4-distinct=0.5646  independent birthday=0.8231
+N= 64 all-4-distinct=0.7071  independent birthday=0.9089
+wrote results/q2_collisions.json

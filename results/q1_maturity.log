@@ -1,0 +1,14 @@
+N=4 row 1   T_mat [39,45] mean 41.66  support bracket [37,49]  T_cap mean 443  exact=True viol=0  (8s)
+N=4 col 1   T_mat [39,45] mean 41.66  support bracket [37,49]  T_cap mean 443  exact=True viol=0  (8s)
+N=4 diag \  T_mat [43,49] mean 45.98  support bracket [41,55]  T_cap mean 569  exact=True viol=0  (8s)
+N=4 diag /  T_mat [43,49] mean 45.97  support bracket [41,55]  T_cap mean 569  exact=True viol=0  (8s)
+N=8 row 1   T_mat [39,44] mean 41.17  support bracket [37,49]  T_cap mean 450  exact=True viol=0  (10s)
+N=8 col 1   T_mat [39,44] mean 41.19  support bracket [37,49]  T_cap mean 450  exact=True viol=0  (10s)
+N=8 diag \  T_mat [43,49] mean 45.43  support bracket [40,55]  T_cap mean 555  exact=True viol=0  (11s)
+N=8 diag /  T_mat [43,49] mean 45.45  support bracket [40,55]  T_cap mean 556  exact=True viol=0  (11s)
+eta=  1.0  T_mat mean  164.12  eta*T 164.1
+eta=  2.0  T_mat mean   82.15  eta*T 164.3
+eta=  4.0  T_mat mean   41.16  eta*T 164.6
+eta=  8.0  T_mat mean   20.68  eta*T 165.5
+eta= 16.0  T_mat mean   10.34  eta*T 165.4
+wrote results/q1_maturity.json

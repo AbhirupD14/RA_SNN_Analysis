@@ -1,0 +1,655 @@
+% CSCI 6220 project report. This one file is the whole document, for both the
+% progress report and the final report. To compile it (including on Overleaf) you
+% need only this file, refs.bib, iclr2027_conference.sty and iclr2027_conference.bst.
+\documentclass{article}
+\usepackage{iclr2027_conference,times}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{hyperref,url}
+\hypersetup{hidelinks}
+
+% ---- Which report to build: \progresstrue stops after Section 4.1 (progress report),
+% ---- \progressfalse gives the full final report.
+\newif\ifprogress
+\progresstrue
+\ifdefined\buildfinal\progressfalse\fi % lets the README command build the final report
+
+% ---- Notation
+\newcommand{\Tmat}{T_{\mathrm{mat}}}
+\newcommand{\wte}{w_{\mathrm{te}}}
+\newcommand{\Exp}{\mathbb{E}}
+\newcommand{\Unif}{\mathrm{U}}
+
+\title{Who Learns What? Pattern Assignment\\in a Spiking Neural Network}
+\author{Abhirup Dasgupta \\
+Department of Computer Science, Rensselaer Polytechnic Institute \\
+\texttt{dasgua3@rpi.edu}}
+
+\iclrfinalcopy
+\begin{document}
+\maketitle
+\lhead{CSCI 6220 Randomized Algorithms, Fall 2026 - \ifprogress Progress report\else Final report\fi}
+
+\begin{abstract}
+Can neurons that start out almost identical learn to represent different patterns
+without anyone assigning those roles? We study a small circuit from a spiking neural
+network project, where random starting weights break the tie between neurons and a local
+learning rule reinforces whichever one wins, asking how long learning takes, how often
+two patterns end up with the same neuron, and whether training order matters. Our main
+tool is a balls-into-bins model with patterns as balls and neurons as bins, the bins
+unequal and random because every pattern uses the center pixel.
+\ifprogress
+This gives exact formulas showing that the center pixel makes collisions more likely,
+and leaves fewer neurons in use, than independent assignment would. Simulations agree.
+Extending the analysis to the final assignment under random training order is still
+in progress.
+\else
+This gives exact formulas for the initial assignment, explains why collisions shrink
+like $N^{-2/3}$, and models two-pattern training order as a race against
+specialization. Simulations support these calculations, but a guarantee for the final
+assignment when all four patterns are trained is still open.
+\fi
+\end{abstract}
+
+\section{The SNN project and the problem we study}
+The broader SNN (\emph{spiking neural network}) project is a prototype for learning
+visual features with small circuits of neurons. A neuron holds charge, stores a
+\emph{weight} for each input that sets how much charge a spike there adds, and emits a
+\emph{spike} once its charge reaches a fixed \emph{firing threshold}. Edges carry spikes
+but have no strength of their own, and learning uses only local activity, with no labels
+and no global error signal.
+
+We isolate one building block: a \emph{column} of neurons that see the same input and
+race to threshold. The first to spike resets itself and triggers inhibition that clears
+everyone else, so no one else finishes that race - \emph{winner-take-all} competition.
+Only the winner learns, raising its weights for active pixels and lowering the rest.
+Appendix~\ref{app:setup} diagrams the setup.
+
+Our inputs are four patterns on a $3\times3$ grid (filled circles are active pixels):
+\[
+{\small
+\underbrace{\begin{matrix}\circ&\circ&\circ\\\bullet&\bullet&\bullet\\\circ&\circ&\circ\end{matrix}}_{\text{row}}
+\quad
+\underbrace{\begin{matrix}\circ&\bullet&\circ\\\circ&\bullet&\circ\\\circ&\bullet&\circ\end{matrix}}_{\text{column}}
+\quad
+\underbrace{\begin{matrix}\bullet&\circ&\circ\\\circ&\bullet&\circ\\\circ&\circ&\bullet\end{matrix}}_{\text{diagonal}}
+\quad
+\underbrace{\begin{matrix}\circ&\circ&\bullet\\\circ&\bullet&\circ\\\bullet&\circ&\circ\end{matrix}}_{\text{other diagonal}}}
+\]
+Of the eight straight lines on a $3\times3$ grid we use the four through the center,
+treating the grid as an ON-center \emph{receptive field} \citep{kuffler1953discharge};
+this chooses the inputs and is not a model of the retina. Ideally four different neurons end up as the patterns'
+\emph{owners}. If one neuron owns both the row and the column, its firing can't tell a
+later circuit which of the two it saw; we call this a \emph{collision}. All four patterns
+use the center pixel, so a neuron with a large center weight has a head start on all of
+them.
+
+\paragraph{Why randomized algorithms?}
+The neurons differ only in their random starting weights, and once those weights and
+the input order are fixed, everything that follows is deterministic. So learning is a
+randomized algorithm for assignment: patterns go in, winning neurons come out, and
+success means a \emph{one-to-one assignment}. We ask three questions about this
+circuit. \textbf{Q1:} how many presentations does it take a neuron to specialize?
+\textbf{Q2:} how often do two patterns start with the same owner? \textbf{Q3:} when
+does training end with four distinct owners, and how likely is that under random order?
+
+\section{Model and approach}
+\paragraph{The circuit.}
+A column has $N=4$ or $8$ competing neurons, each connected to all nine pixels. We use
+$j$ for a neuron, $i$ for a pixel, and $p$ for a pattern, and write $A_p$ for the three
+active pixels of pattern $p$. Let $w_{ji}$ be the weight neuron $j$ stores for pixel $i$.
+When pattern $p$ is shown, its active pixels spike together (a \emph{volley}), and
+neuron $j$ receives charge equal to its \emph{score} $s_j(p)$. The starting weights
+$w_{ji}^{(0)}$ are random:
+\[
+s_j(p)=\sum_{i\in A_p}w_{ji},\qquad
+w_{ji}^{(0)}=\frac{\theta}{4}u_{ji},\quad
+u_{ji}\overset{\mathrm{i.i.d.}}{\sim}\Unif(1-\delta,1+\delta).
+\]
+Here $\theta=1000$ is the firing threshold and each $u_{ji}$ is an independent multiplier
+uniform within $\delta=0.04$ of $1$, so $\delta$ sets how different the neurons start
+out. Starting scores are about $750$, so firing takes two volleys, and charge does not
+leak. A \emph{presentation} repeats one pattern until a neuron fires and resets the
+column; the next starts at zero charge but keeps the learned weights.
+
+When neuron $k$ wins on pattern $p$, each of its weights updates as
+\begin{equation}\label{eq:rule}
+w_{ki}\leftarrow\operatorname{clip}_{[\wte,\theta/2]}
+\left(w_{ki}+\eta\,g(I)h(w_{ki})\varphi_{ki}\sigma_i\right),
+\qquad \sigma_i=\begin{cases}+1,&i\in A_p,\\-1,&i\notin A_p.\end{cases}
+\end{equation}
+The sign $\sigma_i$ raises weights for active pixels and lowers the rest, $\eta=4$ is the
+learning rate, and clipping keeps each weight between a floor $\wte$ and a cap
+$\theta/2$. Two bell-shaped factors slow learning down: $g$ peaks at charge
+$I=\theta/2$ and $h$ at weight $w=\theta/4$, each falling off on either side, so a
+neuron learns fastest mid-range and slows as it commits to a pattern.
+Appendix~\ref{app:bells} gives their closed forms. Finally $\varphi_{ki}\in[0.59,1]$
+is fixed by the distance between pixel $i$ and neuron $k$ in the layout: it scales how
+fast that weight learns, not how much charge it adds. Losers' weights don't change.
+
+\paragraph{Related work.}
+\citet{diehl2015unsupervised} use adaptive firing thresholds to stop a few neurons
+dominating unsupervised digit learning; we keep thresholds fixed to see what random
+starting weights and local learning do on their own.
+\citet{lynch2017computational} analyze randomized winner selection with fixed weights and
+\citet{hitron2020random} build circuits that assign inputs to distinct neurons, whereas
+we ask whether an existing circuit with \emph{changing weights} gets there by itself.
+
+\paragraph{Method.}
+We analyze the circuit for fixed starting weights, then average over random starts and
+training orders. Experiments use a fast NumPy version whose winners, weights and charge
+match the original simulator exactly at $N=4,8$.
+
+\section{\ifprogress Preliminary results\else First results\fi}
+\paragraph{Q1: Learning one pattern is predictable.}
+The neuron with the largest score fires first, and repeating that pattern grows its
+active weights while the others stay put, so it keeps winning. Let $S_n$ be its score
+after $n$ wins and $\Tmat=\min\{n:S_n\ge\theta\}$ its \emph{maturity time}, the first
+point where its weights reach threshold in a single volley. Before maturity
+$S_{n+1}-S_n=\eta\,g(S_n)\sum_{i\in A_p}\varphi_{ki}h(w_{ki})$, so bounding $h$ gives a
+faster and a slower comparison sequence that sandwich $\Tmat$, and
+$\Tmat=\Theta(1/\eta)$ for small learning steps. The monotonicity this relies on is so
+far checked only numerically.
+
+Over $20{,}000$ random starts per pattern at $N=4$ and $N=8$ ($160{,}000$ in total),
+maturity at $N=8$ took $39$--$44$ wins for rows and columns and $43$--$49$ for diagonals,
+against bounds of $[37,49]$ and $[40,55]$; all $1600$ spot checks across both column
+sizes landed inside their bounds. Diagonals are slower because of their layout; Figure~\ref{fig:q1} in Appendix~\ref{app:q1} shows both the bracket and the spread.\ifprogress\else{} A neuron actually fires on a single volley
+at win $\Tmat+2$, because the input is sent out before the current weight update
+lands.\fi
+
+\paragraph{Q2: Fair chances do not mean independent assignments.}
+By symmetry each neuron wins a given pattern with probability $1/N$ at the start, but the
+winners of different patterns aren't independent: a neuron's center weight counts toward
+its score on all four patterns at once. A $400{,}000$-trial experiment at $N=8$, drawing
+fresh weights each trial and recording which neuron would win each pattern with no
+learning, puts the pair-collision rate at nearly twice what independent uniform choices
+would give, and four distinct owners at well under half (Table~\ref{tab:environment}).
+
+Section~\ref{sec:prob} turns these rates into exact formulas. Taking the analysis
+further gives an exact integral for the collision rate and the scaling law
+$0.851\,N^{-2/3}$, which numerical integration supports up to $N=4{,}096$.
+\ifprogress
+Our write-up of that derivation doesn't fit even within the extended page limit we are
+using for this report, so we leave it for the final report.
+\else
+Section~\ref{sec:collision} gives the derivation.
+\fi
+
+\paragraph{Q3: Order affects whether patterns get distinct owners.}
+We compare three schedules: \emph{sequential} (one pattern many times in a row, then the
+next), \emph{independent random} (each presentation's pattern uniform and independent),
+and \emph{shuffled blocks} (each pattern once per block, in a fresh random order).
+\begin{table}[h]
+\centering
+\caption{How often training ended in a one-to-one assignment at $N=8$, over $20{,}000$
+runs per setting. Under the random schedules a pattern's owner is whoever won its last
+presentation; the independent-random rate has 95\% interval $[35.0\%,36.4\%]$.}
+\label{tab:order}
+\begin{tabular}{lr}
+\toprule
+Training schedule & Four distinct owners \\
+\midrule
+Sequential: 16 presentations per pattern & 96.6\% \\
+Sequential: 32 presentations per pattern & 100.0\% \\
+Independent random order: 4000 presentations & 35.7\% \\
+Shuffled blocks: 4000 presentations & 33.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These rates measure assignment, not classification accuracy; the schedules differ in
+length, and 100\% over $20{,}000$ runs doesn't guarantee success for every start.
+
+Our explanation is a short \emph{capture window}: early on the row's winner can also take
+the column, but row training steadily makes it worse there, so capture is only possible
+during a run of early wins.\ifprogress{} In $20{,}000$ pairwise probes out to 100 wins, no
+capture occurred after $16$ row wins.\else{} Section~\ref{sec:race} works this out.\fi{}
+Sequential training clears the window before the next pattern arrives; random order can
+bring the column in too early. Sweeps also suggest success depends on
+$\lambda=\eta/(\delta\theta)$, the learning step relative to the initial spread of
+weights: rates at equal $\lambda$ differed by at most $0.042$ across the $\delta$ values
+tried, though we haven't proved $\lambda$ alone determines success.
+
+\section{Explaining the probabilities}\label{sec:prob}
+This section turns the collision rates above into probability calculations. It starts
+with \emph{initial owners}: the neurons that would win each pattern on the original,
+untrained weights.
+\ifprogress\else
+A \emph{first-contact owner}, by contrast, is the neuron that wins a pattern the first
+time it appears during training, when earlier patterns may already have changed the
+weights. Sections~\ref{sec:environment}--\ref{sec:capacity} cover initial owners, and
+Section~\ref{sec:race} brings in learning and order.
+\fi
+
+\subsection{The center pixel creates unequal winning chances}\label{sec:environment}
+The standard model for random assignment is \emph{balls into bins}, with patterns as
+balls and neurons as bins: independent uniform choices would make two patterns collide
+with probability $1/N$, like two people sharing a birthday. That model ignores the
+center pixel.
+
+Split neuron $j$'s initial score as $s_j(p)=c_j+a_j^p$, where $c_j$ is its weight for the
+center pixel and $a_j^p$ sums its weights for pattern $p$'s other two, \emph{outer},
+pixels. Center weights are drawn independently across neurons, but the center
+\emph{pixel} belongs to every pattern, so $c_j$ counts toward all four of neuron $j$'s
+scores, while each $a_j^p$ matters for pattern $p$ alone. Now fix all the center weights $c=(c_1,\ldots,c_N)$ and redraw only the outer weights.
+Let
+\[
+q_j(c)=\Pr\!\left[c_j+a_j^p>\max_{\ell\ne j}(c_\ell+a_\ell^p)\mid c\right]
+\]
+be neuron $j$'s chance of winning a pattern once $c$ is fixed, where $\ell$ ranges over
+the other neurons. Each pattern's outcome now depends only on its own outer weights, so
+the four owners are independent \emph{given $c$}, each drawn from the same probability
+vector $q(c)$. The entries of $q(c)$ generally aren't equal.
+
+So over fresh random starts every neuron is equally likely to win, yet within one start
+the center weights favor some neurons across several patterns. The right model is
+independent balls thrown into \emph{unequal} bins whose sizes are themselves random.
+
+\paragraph{Exact formulas.}
+Let $O_p$ be the initial owner of pattern $p$, and let $\Exp_c$ average over the random
+center weights. Since the owners are independent given $c$, for any two different
+patterns $p,q$ we get
+\begin{align}
+\Pr[O_p=O_q]
+ &=\Exp_c\!\left[\sum_{j=1}^N q_j(c)^2\right]\ge\frac1N,
+ \label{eq:pair-mixture}\\
+\Pr[\text{all distinct}]
+ &=24\,\Exp_c\sum_{i<j<k<\ell}q_i(c)q_j(c)q_k(c)q_\ell(c)
+ \le\frac{N(N-1)(N-2)(N-3)}{N^4},
+ \label{eq:distinct-mixture}\\
+\Exp|\{O_1,O_2,O_3,O_4\}|
+ &=\Exp_c\sum_{j=1}^N\left[1-(1-q_j(c))^4\right]
+ \le N\left[1-(1-1/N)^4\right].
+ \label{eq:owners-mixture}
+\end{align}
+These are the collision rate, the chance of four distinct owners ($24=4!$ counts the
+assignments of four neurons to four patterns), and the expected number of neurons used
+(neuron $j$ is unused only if all four patterns avoid it). The first inequality is
+$\sum_jq_j^2\ge(\sum_jq_j)^2/N=1/N$; the second holds because averaging two unequal
+entries of $q$ cannot decrease the sum of four-way products, making the uniform vector
+the best case \citep{marshall2011inequalities}; the third is convexity of $(1-x)^4$. In
+short, the center pixel makes collisions likelier, four distinct owners rarer, and leaves
+fewer neurons in use.
+
+\begin{table}[htbp]
+\centering
+\caption{Initial owners at $N=8$: our formulas, direct simulation, and what independent
+uniform assignment would give.}
+\label{tab:environment}
+\begin{tabular}{lrrr}
+\toprule
+Quantity & Formula & Simulation & Uniform baseline\\
+\midrule
+Pair collision probability & $0.234$ & $0.235$ & $0.125$\\
+Four distinct owners & $0.181$ & $0.181$ & $0.410$\\
+Expected number of owners & $2.85$ & $2.85$ & $3.31$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Formula versus simulation.}
+Table~\ref{tab:environment} gets the same quantities two ways. The simulation column is
+the $400{,}000$-trial experiment from Q2: draw the weights, see who wins, count. The
+formula column never picks a winner; it draws $4{,}000$ sets of center weights,
+integrates numerically over the outer weights for $q(c)$, and averages
+Equations~\ref{eq:pair-mixture}--\ref{eq:owners-mixture}. What the formulas add is
+the explanation: the extra collisions come from the unevenness of $q(c)$, at every $N$.
+
+\ifprogress\else
+
+A handy summary is the \emph{effective number of bins}
+$N_{\mathrm{eff}}=1/\Pr[O_p=O_q]\approx4.3$ at $N=8$: pairs collide about as often as
+under uniform assignment to four bins. This matches the pair rate only, not the full
+four-pattern distribution.
+
+\subsection{An exact collision formula and how it scales}\label{sec:collision}
+The formulas above explain why collisions go up. To see how the rate depends on $N$,
+it helps to work with each weight's \emph{deficit}, meaning how far it sits below the
+largest possible starting weight. After rescaling, every deficit is independent and
+uniform on $[0,1]$, and the neuron with the highest score is the one with the smallest
+sum of three deficits. This doesn't change who wins, and it removes $\delta$ from the
+initial-owner calculation (for $\delta>0$ and the initialization range above). Learning
+can still depend on $\delta$.
+
+For one neuron, let $D^p,D^q$ be its deficit sums on two patterns, $f(x,y)$ their joint
+density, and
+\[
+G(x,y)=\Pr[D^p<x\ \text{or}\ D^q<y]
+\]
+the chance that this neuron beats a candidate with deficit sums $(x,y)$ on at least one
+of the two patterns. The candidate wins both patterns only if none of the other $N-1$
+neurons does that. Neurons are independent, so
+\begin{equation}\label{eq:collision-integral}
+p_N:=\Pr[O_p=O_q]
+ =N\int_0^3\!\int_0^3 f(x,y)\,[1-G(x,y)]^{N-1}\,dx\,dy.
+\end{equation}
+The factor $N$ counts the neurons that could be the shared winner. The identity is exact
+up to integration error; evaluating it numerically gives $0.2347$ at $N=8$, matching the $0.2347$ of a separate
+$2{,}000{,}000$-run pair-collision experiment.
+
+\paragraph{Why the exponent is $2/3$.}
+Three uniform deficits sum to at most $t$ with probability $t^3/6$, so with $N$ neurons
+the smallest sums sit around $t\asymp N^{-1/3}$. Winning two patterns needs five small
+deficits - the shared center one plus two outer ones per pattern - costing $t^5$ per
+neuron, so $Nt^5=N^{-2/3}$ across the column. Rescaling
+Equation~\ref{eq:collision-integral} by $x=N^{-1/3}X$ and $y=N^{-1/3}Y$ turns $NG(x,y)$
+into $(X^3+Y^3)/6$ and delivers the constant too (Appendix~\ref{app:const}):
+\begin{equation}\label{eq:collision-asymptotic}
+p_N\sim C_1N^{-2/3},\qquad
+C_1=\int_0^\infty\!\int_0^\infty
+ f_1(X,Y)e^{-(X^3+Y^3)/6}\,dX\,dY
+ \approx0.851,
+\end{equation}
+where $f_1$ is the small-deficit limit of the joint density $f$. The ratio of the
+fixed-$N$ integral to $C_1N^{-2/3}$ is $1.103$ at $N=8$, $1.006$ at
+$N=1024$, and $1.003$ at $N=4{,}096$: the approximation improves as the column grows,
+but it is noticeably off for our eight neurons, and we have no useful explicit
+finite-$N$ error bound. Appendix~\ref{app:poisson} gives a Poissonized form as a check.
+
+\subsection{How many neurons would avoid initial collisions?}\label{sec:capacity}
+Let $Z$ count the colliding pairs among the four patterns. There are six pairs, so
+$\Exp Z=6p_N$, and failure means $Z>0$. The union bound gives
+$\Pr[Z>0]\le\min\{1,6p_N\}$ without needing the six collision events to be independent.
+Lower bounds must account for overlapping collisions. Let $P_3$ be the probability that
+three specific patterns share an owner and $P_{22}$ that both pairs in a specific split
+of the four collide (possibly on the same neuron). Then
+\begin{equation}\label{eq:failure-bounds}
+\max\left\{0,\ 6p_N-12P_3-3P_{22},\
+          \frac{(\Exp Z)^2}{\Exp Z^2}\right\}
+ \le\Pr[Z>0]\le\min\{1,6p_N\}.
+\end{equation}
+The middle lower bound subtracts the overlaps that the union bound double counts:
+twelve pairs of events share a pattern and three don't. The last one is the
+second-moment bound, which uses both the mean of $Z$ and the mean of $Z^2$
+\citep{mitzenmacher2017probability}.
+
+The same small-deficit count gives $P_3,P_{22}=O(N^{-4/3})$
+(Appendix~\ref{app:overlap}), so overlaps are negligible beside pair collisions, which
+suggests the leading estimate
+\[
+\Pr[\text{initial owners not all distinct}]\sim6C_1N^{-2/3},
+\qquad
+N\approx(6C_1/\varepsilon)^{3/2}
+\]
+for a small target failure probability $\varepsilon$. The price of the shared pixel is
+steep: an initial-assignment failure rate of $0.05$ needs about $N\approx1{,}030$
+neurons against $6/\varepsilon=120$ for independent assignment, and $0.01$ needs
+$11{,}540$ against $600$. These are large-$N$ estimates, not certified finite-$N$
+requirements, and they say nothing about the assignment after learning.
+
+At $N=2{,}048$ the observed failure rate is $0.0317$ and sample moments in
+Equation~\ref{eq:failure-bounds} give $[0.0314,0.0321]$, bracketing it, though
+simulation-estimated endpoints are not certified bounds. At $N=8$ the union-bound estimate is $1.41$ before capping, which
+tells us nothing, against a measured failure rate of about $0.82$. For a column this
+small the exact formulas of Section~\ref{sec:environment} are far more useful.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_q2q3}
+\caption{\textbf{(a)} the pair-collision rate against $N$, with the $C_1N^{-2/3}$ law;
+the fit tightens as the column grows and is visibly loose at $N=8$. \textbf{(b)} the
+capture curve $c(r)$ of Section~\ref{sec:race}, which decays to zero within a short
+window of early wins. \textbf{(c)} one-to-one rates at matched
+$\lambda=\eta/(\delta\theta)$ collapse onto one curve across the $\delta$ values tried.}
+\label{fig:q2q3}
+\end{figure}
+
+\subsection{Presentation order is a race against specialization}\label{sec:race}
+So far the weights have been frozen. To bring in learning, take just the row and column,
+each picked independently with probability $1/2$. Whichever arrives first may repeat
+before the other shows up, and if $R$ counts those opening repeats including the first
+presentation, then $\Pr[R=r]=2^{-r}$ for $r=1,2,\ldots$: a geometric waiting time, since
+the second pattern arrives immediately with probability $1/2$, after two presentations
+with probability $1/4$, and so on.
+
+Let $c(r)$ be the probability that the first pattern's owner also wins the other after
+$r$ training wins on the first (unlike the center weights $c_j$ above, $c(r)$ is a
+capture curve). Averaging over the schedule gives
+\begin{equation}\label{eq:race}
+\Pr[\text{same first-contact owner in the two-pattern experiment}]
+ =\sum_{r\ge1}2^{-r}c(r).
+\end{equation}
+Repeating a pattern keeps its first owner, as in Q1, and rotation symmetry at $N=4,8$
+makes the two arrival orders equivalent. Experiments suggest something simpler: for a fixed start, capture is possible up to some number of
+repeats and then stops. If this interval property holds, write $n^\star$ for the last
+repeat count at which capture happens, or zero if it never does. Then
+\begin{equation}\label{eq:race-window}
+\sum_{r\ge1}2^{-r}c(r)=\Exp[1-2^{-n^\star}].
+\end{equation}
+A window of one win contributes $1/2$ and a window of three $7/8$: long windows give the
+second pattern more chances to arrive while the same neuron can still claim it.
+Equation~\ref{eq:race} needs no interval property, but
+Equation~\ref{eq:race-window} does, and we have seen the property in every tested run
+without proving it for all starting weights.
+
+For $N=8$, plugging in the measured capture curve predicts $0.179$. A separate
+two-pattern simulation with $20{,}000$ runs gives $0.177$ (95\% interval
+$[0.172,0.182]$), against an untrained pair collision rate of $0.234$: training during
+the opening repeats can separate owners before the second pattern arrives.
+
+Interleaving all four patterns changes the races. Updates from the others move the
+competing scores, so the two-pattern formula is no longer exact, and the six measured
+first-contact pair-collision rates average $0.168$ and sum to $1.01$ - uninformative
+for a union bound, and not independent either. That dependence, and whether later
+learning repairs collisions, is the main obstacle to a final-assignment guarantee.
+
+\subsection{What the sampling uncertainty does and doesn't tell us}\label{sec:uncertainty}
+Every rate above averages independent zero/one runs, so Hoeffding's inequality
+\citep{hoeffding1963probability} with a union bound over at most $L=100$ prespecified
+estimates gives simultaneous half-widths of $0.0144$ at $M=20{,}000$ runs and $0.0033$ at
+$M=400{,}000$, with confidence $0.95$. Three things it does \emph{not} cover are
+quadrature error, nonlinear functions of estimated moments, and cutoffs read off the
+data: so the formula column of Table~\ref{tab:environment}, the endpoints of
+Equation~\ref{eq:failure-bounds}, and the $16$-win capture window are not certified by
+it. Appendix~\ref{app:uncertainty} gives the calculation.
+
+\section{Discussion and remaining work}
+The initialization is settled: exact mixture formulas, an exact collision integral, a
+large-$N$ law with numerical checks, and an exact geometric averaging formula for the
+two-pattern schedule. None of it yet guarantees a one-to-one assignment once all four
+patterns are trained, and the gap is specific. Three things would close it: the analytic
+checks of the maturity bound and finite-$N$ error bounds for the collision scaling; a
+proof or a limit for the capture-interval property, with a cutoff valid for every allowed
+start; and a treatment of the dependence among the six pairwise races, including whether
+collisions are later repaired. Deriving the $\lambda$ scaling is a related goal. Two
+limits are worth stating plainly: the evidence concerns four clean patterns in one
+isolated column, so a small initial-collision probability says nothing about the full SNN
+hierarchy, and no experiment here is a held-out benchmark. Code, saved results, and reproduction commands are in
+the public repository's \texttt{README}.
+
+\fi % end of the sections that only appear in the final report
+
+\bibliography{refs}
+\bibliographystyle{iclr2027_conference}
+
+\ifprogress\else\clearpage\fi % keeps the heading with its figure in the final report
+\appendix
+\section{Diagram of the setup}\label{app:setup}
+Figure~\ref{fig:setup} shows the circuit while a diagonal pattern is being presented.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+    font=\small,
+    pixel/.style={draw, minimum size=6.5mm, inner sep=0pt, fill=white},
+    active/.style={pixel, fill=blue!65!black},
+    neuron/.style={circle, draw, minimum size=7.5mm, inner sep=0pt, fill=white},
+    feed/.style={-{Stealth[length=2mm]}, blue!65!black, line width=0.9pt},
+    excite/.style={-{Stealth[length=1.8mm]}, line width=0.8pt},
+    inhibit/.style={-{Bar[width=2.2mm]}, red!70!black, line width=0.8pt},
+  ]
+  % Where things go: pixel (r,c) sits at (0.8c, -0.8r), neuron m at 45m degrees on the ring.
+  \def\ringx{8.2} \def\ringy{-0.8} \def\ringr{2.0}
+  \foreach \r in {0,1,2} \foreach \c in {0,1,2}
+    \coordinate (p\r\c) at ({0.8*\c},{-0.8*\r});
+  \foreach \m in {0,...,7}
+    \coordinate (n\m) at ({\ringx+\ringr*cos(45*\m)},{\ringy+\ringr*sin(45*\m)});
+  \coordinate (relay) at (\ringx,\ringy);
+
+  % Every pixel connects to every neuron.
+  \foreach \r in {0,1,2} \foreach \c in {0,1,2} \foreach \m in {0,...,7}
+    \draw[gray!30, line width=0.2pt] (p\r\c) -- (n\m);
+  % The winner's connections: active pixels in blue, the rest in gray.
+  \foreach \r/\c in {0/1,0/2,1/0,1/2,2/0,2/1}
+    \draw[gray!75!black, line width=0.4pt] (p\r\c) -- (n4);
+  \foreach \r/\c in {0/0,1/1,2/2}
+    \draw[feed, shorten >=3.75mm] (p\r\c) -- (n4);
+
+  % Pixels, with the center pixel circled.
+  \foreach \r/\c in {0/1,0/2,1/0,1/2,2/0,2/1}
+    \node[pixel] at (p\r\c) {};
+  \foreach \r/\c in {0/0,1/1,2/2}
+    \node[active] at (p\r\c) {};
+  \draw[white, line width=1pt] (p11) circle (1.7mm);
+
+  % Neurons and the inhibitory relay.
+  \foreach \m in {0,1,2,3,5,6,7}
+    \node[neuron] (N\m) at (n\m) {};
+  \node[neuron, fill=blue!15, line width=1pt] (N4) at (n4) {$k$};
+  \node[neuron, fill=red!12] (I) at (relay) {$I$};
+  \draw[excite] (N4) -- (I);
+  \foreach \m in {0,1,2,3,5,6,7}
+    \draw[inhibit, shorten >=0.6mm] (I) -- (N\m);
+
+  % Labels.
+  \node[align=center, font=\small\bfseries] at (0.8,1.15) {Input pixels};
+  \node[align=center, font=\small\bfseries] at (\ringx,1.75) {Column of $N$ neurons};
+  \node[align=center] at (0.8,-2.35) {Blue: active pixels\\Circled: center pixel};
+  \node[align=center] at (\ringx,-3.4) {$k$: winner \quad $I$: inhibitory relay};
+  \node[align=center, fill=white, inner sep=1.5pt] at (4.05,-2.55) {edges only carry spikes;\\neurons store the weights};
+\end{tikzpicture}
+\caption{The setup with a diagonal pattern showing and $N=8$. Each of the nine pixels
+connects to every neuron (thin gray lines). These edges only carry spikes; each neuron
+stores its own weight for each pixel. The darker lines are winner $k$'s nine inputs, with
+the three active pixels in blue. The center pixel is
+active in all four patterns. When neuron $k$ fires first, it activates relay $I$, which
+clears the other neurons' charge (red), and then only $k$'s weights change. In the
+model's layout the ring sits directly above the middle of the pixel grid; we draw it to
+the side here so the connections are easier to see.}
+\label{fig:setup}
+\end{figure}
+
+\section{Maturity time: bracket and spread}\label{app:q1}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_q1}
+\caption{Q1. \textbf{(a)} the two comparison sequences of Theorem~1 bracket the owner's
+score at every win, so the true maturity time stays between them. \textbf{(b)} measured
+$\Tmat$ over random starts at $N=8$, against the proved bounds; rows and columns mature
+sooner than diagonals, which is the fixed layout $\varphi$, not noise.}
+\label{fig:q1}
+\end{figure}
+
+\section{The learning-rate factors}\label{app:bells}
+The two factors in Equation~\ref{eq:rule} are
+\[
+g(I)=e+\frac{1-e}{1+B(I/\theta-1/2)^2},\qquad
+h(w)=\wte+\frac{1-\wte}{1+B(2w/\theta-1/2)^2},
+\]
+where $I$ is the charge from the volley that made the neuron fire, $B=5$ sets how fast
+both fall off, and $e=\wte=10^{-3}$ are floors that keep them positive. So $g$ peaks at
+$I=\theta/2$ and $h$ at $w=\theta/4$, and learning slows as a neuron specializes.
+
+\ifprogress\else
+\section{The constant in the collision law}\label{app:const}
+Section~\ref{sec:collision} states Equation~\ref{eq:collision-asymptotic} without its
+derivation; here it is. Take a single neuron's deficit sums $(D^p,D^q)$ on two patterns.
+They share the center deficit $s$ and are otherwise built from disjoint pairs of outer
+deficits, so conditioning on $s$ and convolving each pattern's outer pair gives, for
+$x,y$ small enough that no deficit is clipped at $1$,
+\[
+f_1(x,y)=\int_0^{\min(x,y)}(x-s)(y-s)\,ds .
+\]
+Here $(x-s)$ is the small-argument density of a sum of two uniform outer deficits at
+$x-s$, and likewise $(y-s)$; integrating over the shared $s$ is what couples the two
+patterns. This $f_1$ is the small-deficit limit of the joint density $f$ in
+Equation~\ref{eq:collision-integral}.
+
+Now substitute $x=N^{-1/3}X$ and $y=N^{-1/3}Y$. A single three-deficit sum falls below
+$t$ with probability $t^3/6$, so $G(x,y)\to(X^3+Y^3)/(6N)$ at this scale and
+$[1-G(x,y)]^{N-1}\to e^{-(X^3+Y^3)/6}$. Counting powers of $N$: $f_1$ is cubic in its
+arguments and so contributes $N^{-1}$, the two integration variables contribute
+$N^{-1/3}$ each, and the prefactor $N$ counting candidate neurons supplies the last
+factor, leaving $N\cdot N^{-1}\cdot N^{-2/3}=N^{-2/3}$. The surviving integral is $C_1$,
+which numerical quadrature puts at $0.851$; Section~\ref{sec:collision} reports how
+quickly the fixed-$N$ integral approaches this limit.
+
+\section{A Poissonized form of the collision integral}\label{app:poisson}
+Replace the fixed count $N$ by a Poisson count with mean $N$. The competitors then land
+independently, so the chance that none of them beats a candidate with deficit sums
+$(x,y)$ on either pattern is $e^{-NG(x,y)}$ rather than $[1-G(x,y)]^{N-1}$, and
+Equation~\ref{eq:collision-integral} becomes
+\[
+\widetilde p_N=N\int_0^3\!\int_0^3 f(x,y)\,e^{-NG(x,y)}\,dx\,dy .
+\]
+This is the standard Poissonization trick for occupancy problems
+\citep{mitzenmacher2017probability}; here it is only a convenience, since the exponential
+is what makes the $N\to\infty$ limit in Equation~\ref{eq:collision-asymptotic}
+immediate. The repository evaluates both forms. They agree to three digits by $N=512$
+($0.01343$ against $0.01344$) and differ by about $9\%$ at $N=8$ ($0.2347$ against
+$0.2565$), which is the same finite-$N$ discrepancy discussed in
+Section~\ref{sec:collision}: a real column has a fixed number of neurons, so the
+fixed-$N$ integral is the one we quote.
+
+\section{Why overlapping collisions are lower order}\label{app:overlap}
+Section~\ref{sec:capacity} needs $P_3$, the chance that three given patterns share an
+owner, and $P_{22}$, the chance that both pairs of a given split collide. Work in
+deficits, as in Section~\ref{sec:collision}, where each of a neuron's nine deficits is
+uniform on $[0,1]$ and a pattern's owner is the neuron with the smallest sum of three.
+Winning several patterns at once forces several deficits to be small at the same time,
+and the relevant scale is $t\asymp N^{-1/3}$, because that is where the smallest of $N$
+three-deficit sums sits.
+
+Count the deficits each event constrains. Owning two patterns costs five: the shared
+center deficit plus two private ones per pattern, giving $N\cdot t^5=N^{-2/3}$, which is
+Equation~\ref{eq:collision-asymptotic}. Owning three patterns costs seven - the center
+plus three private pairs - so $N\cdot t^7=N^{-4/3}$, and $P_3=O(N^{-4/3})$. For
+$P_{22}$ the two colliding pairs may share one neuron, which is the four-pattern case and
+costs nine deficits, $N\cdot t^9=N^{-2}$; or they may use two different neurons, each
+paying its own five, giving $N^2\cdot t^{10}=N^{-4/3}$. Both are $O(N^{-4/3})$, so in
+Equation~\ref{eq:failure-bounds} the correction terms $12P_3+3P_{22}$ are smaller than
+the leading $6p_N=\Theta(N^{-2/3})$ by a factor $\Theta(N^{-2/3})$, and the union bound
+and the Bonferroni lower bound meet in the limit. These are order-of-magnitude counts,
+not explicit constants; that is the gap noted in Section~\ref{sec:collision}.
+
+\section{Sampling uncertainty in full}\label{app:uncertainty}
+For a fixed event, such as two initial owners colliding, record a zero or one for each
+independently initialized run. If $\widehat p$ averages $M$ of these, Hoeffding's
+inequality gives
+\[
+\Pr[|\widehat p-p|>t]\le2e^{-2Mt^2}
+\quad\text{\citep{hoeffding1963probability}.}
+\]
+For at most $L$ estimates chosen in advance, a union bound gives simultaneous error at
+most
+\[
+t=\sqrt{\frac{\ln(2L/\alpha)}{2M}}
+\]
+with confidence $1-\alpha$. For $L=100$ and $\alpha=0.05$, rounding up gives half-widths
+of $0.0144$ for $M=20{,}000$ and $0.0033$ for $M=400{,}000$. Here $M$ counts independent
+runs, not the correlated patterns within a run. The Wilson intervals we report for
+individual experiments are a different, less conservative summary without this
+simultaneous guarantee.
+
+These bounds cover sampling error for event frequencies. They don't automatically
+cover numerical integration error, nonlinear functions of estimated moments, or claims
+chosen after looking at the data. In particular, the formula column of
+Table~\ref{tab:environment} uses only $4{,}000$ center-weight draws plus numerical
+integration, so it doesn't inherit the $400{,}000$-run error bound of the simulation.
+
+Finally, zero observed failures doesn't prove something is impossible. For a failure
+event fixed before testing, zero failures in $M$ independent runs gives the one-sided
+95\% upper confidence bound $1-0.05^{1/M}$, which is at most $\ln(20)/M$. With
+$M=20{,}000$ this is about $1.5\times10^{-4}$. The capture cutoff of $16$ wins was read
+off the data, and the probes stopped at 100 wins, so it isn't a deterministic cutoff
+for all starts or all future times. That would need a separate validation experiment
+or a proof.
+\fi % end of the appendices that only appear in the final report
+
+\end{document}

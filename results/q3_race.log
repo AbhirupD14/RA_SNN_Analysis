@@ -1,0 +1,3 @@
+N=8: E[1-2^-n*] = 0.1791 (window hist 0.1791); two-pattern sim 0.1770 [0.17177251577632927, 0.1823515440742546]; four-pattern pairs [0.1577 0.1674 0.1679 0.1678 0.1669 0.1816] mean 0.1682; init 0.2341
+N=4: E[1-2^-n*] = 0.3156 (window hist 0.3156); two-pattern sim 0.3093 [0.30288159332121484, 0.3156916711261502]; four-pattern pairs [0.2742 0.29   0.2855 0.29   0.295  0.3031] mean 0.2896; init 0.3871
+wrote results/q3_race.json

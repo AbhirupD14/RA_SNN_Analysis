@@ -1,0 +1,293 @@
+% refs.bib -- verified bibliography for the RA course project (CSCI 6220, Fall 2026)
+% Every field below was checked against Crossref / DataCite (DOI registration agencies),
+% doi.org, arXiv, PMLR, the publisher, or (where noted in lit_notes.md) a secondary
+% index. Fields that could not be confirmed were omitted rather than guessed.
+
+% ---------------------------------------------------------------------------
+% 1. Algorithmic / theoretical-CS treatments of spiking and WTA networks
+% ---------------------------------------------------------------------------
+
+@inproceedings{lynch2017computational,
+  author    = {Lynch, Nancy and Musco, Cameron and Parter, Merav},
+  title     = {Computational Tradeoffs in Biological Neural Networks: Self-Stabilizing Winner-Take-All Networks},
+  booktitle = {8th Innovations in Theoretical Computer Science Conference (ITCS 2017)},
+  series    = {Leibniz International Proceedings in Informatics (LIPIcs)},
+  volume    = {67},
+  pages     = {15:1--15:44},
+  publisher = {Schloss Dagstuhl--Leibniz-Zentrum f{\"u}r Informatik},
+  year      = {2017},
+  doi       = {10.4230/LIPIcs.ITCS.2017.15}
+}
+
+@misc{lynch2019winner,
+  author        = {Lynch, Nancy and Musco, Cameron and Parter, Merav},
+  title         = {Winner-Take-All Computation in Spiking Neural Networks},
+  year          = {2019},
+  eprint        = {1904.12591},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DC},
+  howpublished  = {arXiv preprint arXiv:1904.12591},
+  url           = {https://arxiv.org/abs/1904.12591}
+}
+
+@article{su2019spike,
+  author  = {Su, Lili and Chang, Chia-Jung and Lynch, Nancy},
+  title   = {Spike-Based Winner-Take-All Computation: Fundamental Limits and Order-Optimal Circuits},
+  journal = {Neural Computation},
+  volume  = {31},
+  number  = {12},
+  pages   = {2523--2561},
+  year    = {2019},
+  doi     = {10.1162/neco_a_01242}
+}
+
+@inproceedings{hitron2020random,
+  author    = {Hitron, Yael and Lynch, Nancy and Musco, Cameron and Parter, Merav},
+  title     = {Random Sketching, Clustering, and Short-Term Memory in Spiking Neural Networks},
+  booktitle = {11th Innovations in Theoretical Computer Science Conference (ITCS 2020)},
+  series    = {Leibniz International Proceedings in Informatics (LIPIcs)},
+  volume    = {151},
+  pages     = {23:1--23:31},
+  publisher = {Schloss Dagstuhl--Leibniz-Zentrum f{\"u}r Informatik},
+  year      = {2020},
+  doi       = {10.4230/LIPIcs.ITCS.2020.23}
+}
+
+@inproceedings{legenstein2018long,
+  author    = {Legenstein, Robert and Maass, Wolfgang and Papadimitriou, Christos H. and Vempala, Santosh S.},
+  title     = {Long Term Memory and the Densest {K}-Subgraph Problem},
+  booktitle = {9th Innovations in Theoretical Computer Science Conference (ITCS 2018)},
+  series    = {Leibniz International Proceedings in Informatics (LIPIcs)},
+  volume    = {94},
+  pages     = {57:1--57:15},
+  publisher = {Schloss Dagstuhl--Leibniz-Zentrum f{\"u}r Informatik},
+  year      = {2018},
+  doi       = {10.4230/LIPIcs.ITCS.2018.57}
+}
+
+@article{papadimitriou2020brain,
+  author  = {Papadimitriou, Christos H. and Vempala, Santosh S. and Mitropolsky, Daniel and Collins, Michael and Maass, Wolfgang},
+  title   = {Brain computation by assemblies of neurons},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume  = {117},
+  number  = {25},
+  pages   = {14464--14472},
+  year    = {2020},
+  doi     = {10.1073/pnas.2001893117}
+}
+
+@article{dasgupta2017neural,
+  author  = {Dasgupta, Sanjoy and Stevens, Charles F. and Navlakha, Saket},
+  title   = {A neural algorithm for a fundamental computing problem},
+  journal = {Science},
+  volume  = {358},
+  number  = {6364},
+  pages   = {793--796},
+  year    = {2017},
+  doi     = {10.1126/science.aam9868}
+}
+
+% ---------------------------------------------------------------------------
+% 2. Competitive learning and WTA plasticity
+% ---------------------------------------------------------------------------
+
+@article{rumelhart1985feature,
+  author  = {Rumelhart, David E. and Zipser, David},
+  title   = {Feature discovery by competitive learning},
+  journal = {Cognitive Science},
+  volume  = {9},
+  number  = {1},
+  pages   = {75--112},
+  year    = {1985},
+  doi     = {10.1016/S0364-0213(85)80010-0}
+}
+
+@article{carpenter1987massively,
+  author  = {Carpenter, Gail A. and Grossberg, Stephen},
+  title   = {A massively parallel architecture for a self-organizing neural pattern recognition machine},
+  journal = {Computer Vision, Graphics, and Image Processing},
+  volume  = {37},
+  number  = {1},
+  pages   = {54--115},
+  year    = {1987},
+  doi     = {10.1016/S0734-189X(87)80014-2}
+}
+
+@inproceedings{desieno1988adding,
+  author    = {DeSieno, Duane},
+  title     = {Adding a conscience to competitive learning},
+  booktitle = {IEEE International Conference on Neural Networks},
+  volume    = {1},
+  pages     = {117--124},
+  publisher = {IEEE},
+  year      = {1988},
+  doi       = {10.1109/ICNN.1988.23839}
+}
+
+@article{kohonen1982self,
+  author  = {Kohonen, Teuvo},
+  title   = {Self-organized formation of topologically correct feature maps},
+  journal = {Biological Cybernetics},
+  volume  = {43},
+  number  = {1},
+  pages   = {59--69},
+  year    = {1982},
+  doi     = {10.1007/BF00337288}
+}
+
+@article{cottrell1998theoretical,
+  author  = {Cottrell, M. and Fort, J. C. and Pag{\`e}s, G.},
+  title   = {Theoretical aspects of the {SOM} algorithm},
+  journal = {Neurocomputing},
+  volume  = {21},
+  number  = {1--3},
+  pages   = {119--138},
+  year    = {1998},
+  doi     = {10.1016/S0925-2312(98)00034-4}
+}
+
+% ---------------------------------------------------------------------------
+% 3. Spiking WTA with STDP
+% ---------------------------------------------------------------------------
+
+@article{masquelier2007unsupervised,
+  author  = {Masquelier, Timoth{\'e}e and Thorpe, Simon J.},
+  title   = {Unsupervised Learning of Visual Features through Spike Timing Dependent Plasticity},
+  journal = {PLoS Computational Biology},
+  volume  = {3},
+  number  = {2},
+  pages   = {e31},
+  year    = {2007},
+  doi     = {10.1371/journal.pcbi.0030031}
+}
+
+@article{nessler2013bayesian,
+  author  = {Nessler, Bernhard and Pfeiffer, Michael and Buesing, Lars and Maass, Wolfgang},
+  title   = {Bayesian Computation Emerges in Generic Cortical Microcircuits through Spike-Timing-Dependent Plasticity},
+  journal = {PLoS Computational Biology},
+  volume  = {9},
+  number  = {4},
+  pages   = {e1003037},
+  year    = {2013},
+  doi     = {10.1371/journal.pcbi.1003037}
+}
+
+@article{diehl2015unsupervised,
+  author  = {Diehl, Peter U. and Cook, Matthew},
+  title   = {Unsupervised learning of digit recognition using spike-timing-dependent plasticity},
+  journal = {Frontiers in Computational Neuroscience},
+  volume  = {9},
+  pages   = {99},
+  year    = {2015},
+  doi     = {10.3389/fncom.2015.00099}
+}
+
+% ---------------------------------------------------------------------------
+% 4. Randomized-analysis tools
+% ---------------------------------------------------------------------------
+
+@book{mitzenmacher2017probability,
+  author    = {Mitzenmacher, Michael and Upfal, Eli},
+  title     = {Probability and Computing: Randomization and Probabilistic Techniques in Algorithms and Data Analysis},
+  edition   = {Second},
+  publisher = {Cambridge University Press},
+  year      = {2017},
+  isbn      = {978-1-107-15488-9}
+}
+
+@book{motwani1995randomized,
+  author    = {Motwani, Rajeev and Raghavan, Prabhakar},
+  title     = {Randomized Algorithms},
+  publisher = {Cambridge University Press},
+  year      = {1995},
+  isbn      = {978-0-521-47465-8},
+  doi       = {10.1017/CBO9780511814075}
+}
+
+@book{david2003order,
+  author    = {David, H. A. and Nagaraja, H. N.},
+  title     = {Order Statistics},
+  edition   = {Third},
+  series    = {Wiley Series in Probability and Statistics},
+  publisher = {Wiley},
+  year      = {2003},
+  isbn      = {978-0-471-38926-2},
+  doi       = {10.1002/0471722162}
+}
+
+@inproceedings{arthur2007kmeans,
+  author    = {Arthur, David and Vassilvitskii, Sergei},
+  title     = {k-means++: The Advantages of Careful Seeding},
+  booktitle = {Proceedings of the Eighteenth Annual ACM-SIAM Symposium on Discrete Algorithms (SODA '07)},
+  pages     = {1027--1035},
+  publisher = {Society for Industrial and Applied Mathematics},
+  address   = {Philadelphia, PA},
+  year      = {2007}
+}
+
+@book{kushner2003stochastic,
+  author    = {Kushner, Harold J. and Yin, G. George},
+  title     = {Stochastic Approximation and Recursive Algorithms and Applications},
+  edition   = {Second},
+  series    = {Stochastic Modelling and Applied Probability},
+  volume    = {35},
+  publisher = {Springer},
+  address   = {New York},
+  year      = {2003},
+  isbn      = {978-0-387-00894-3},
+  doi       = {10.1007/b97441}
+}
+
+@book{marshall2011inequalities,
+  author    = {Marshall, Albert W. and Olkin, Ingram and Arnold, Barry C.},
+  title     = {Inequalities: Theory of Majorization and Its Applications},
+  edition   = {Second},
+  series    = {Springer Series in Statistics},
+  publisher = {Springer New York},
+  year      = {2011},
+  doi       = {10.1007/978-0-387-68276-1}
+}
+
+@article{hoeffding1963probability,
+  author  = {Hoeffding, Wassily},
+  title   = {Probability Inequalities for Sums of Bounded Random Variables},
+  journal = {Journal of the American Statistical Association},
+  volume  = {58},
+  number  = {301},
+  pages   = {13--30},
+  year    = {1963},
+  doi     = {10.1080/01621459.1963.10500830}
+}
+
+@article{flesch2018comparing,
+  author  = {Flesch, Timo and Balaguer, Jan and Dekker, Ronald and Nili, Hamed and Summerfield, Christopher},
+  title   = {Comparing continual task learning in minds and machines},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume  = {115},
+  number  = {44},
+  pages   = {E10313--E10322},
+  year    = {2018},
+  doi     = {10.1073/pnas.1800755115}
+}
+
+@article{kornell2008learning,
+  author  = {Kornell, Nate and Bjork, Robert A.},
+  title   = {Learning Concepts and Categories: Is Spacing the ``Enemy of Induction''?},
+  journal = {Psychological Science},
+  volume  = {19},
+  number  = {6},
+  pages   = {585--592},
+  year    = {2008},
+  doi     = {10.1111/j.1467-9280.2008.02127.x}
+}
+
+@article{kuffler1953discharge,
+  author  = {Kuffler, Stephen W.},
+  title   = {Discharge Patterns and Functional Organization of Mammalian Retina},
+  journal = {Journal of Neurophysiology},
+  volume  = {16},
+  number  = {1},
+  pages   = {37--68},
+  year    = {1953},
+  doi     = {10.1152/jn.1953.16.1.37}
+}
